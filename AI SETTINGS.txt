@@ -1,5 +1,7 @@
 The app works without changing this file. It then uses its sample cheques.
 
+ONLY ON YOUR OWN COMPUTER. Online, use Secrets instead: see READ ME FIRST.txt.
+
 FOR A DEMO WITH MADE-UP CHEQUES: paste your Groq key after the = sign, save, and restart the app.
 GROQ_API_KEY=
 

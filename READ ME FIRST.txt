@@ -1,6 +1,6 @@
 QLEAR AI FOR BANKS: DEMO VERSION
 
-START THE APP
+START THE APP ON YOUR OWN COMPUTER
 1. Install Python from https://www.python.org/downloads/ if you don't have it.
    On Windows, tick "Add python.exe to PATH" on the first screen.
 2. Unzip this folder.
@@ -10,6 +10,17 @@ START THE APP
    The app then opens in your browser. Keep the black window open while you use it.
 4. Optional, to read your own made-up cheques with AI: open "AI SETTINGS.txt",
    paste your Groq key after GROQ_API_KEY= , save, and start the app again.
+
+PUT THE APP ONLINE (STREAMLIT CLOUD)
+1. On GitHub, open your repository. Press "Add file", then "Upload files".
+2. Drag in every file from this folder. There are no folders to upload. Press "Commit changes".
+3. The app updates by itself in a minute or two. If it does not, open "Manage app" and choose "Reboot".
+4. To read your own made-up cheques: on share.streamlit.io, open the three dots beside your app, then
+   Settings, then Secrets. Paste these two lines with your own values, and save:
+      GROQ_API_KEY = "your-groq-key"
+      APP_PASSWORD = "a-password-you-choose"
+   Never put the key in AI SETTINGS.txt or anywhere else on GitHub.
+Online, cheques can disappear when the app restarts, and everyone who opens it sees the same cheques.
 
 A FIVE-MINUTE DEMO
 1. Choose Officer 1. Press "Load sample cheques".

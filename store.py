@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import sqlite3
+import tempfile
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
@@ -10,7 +11,21 @@ from typing import List, Optional
 
 from checks import DEFAULTS, same_account, same_number
 
-PATH = Path(os.environ.get("QLEAR_DATA", Path(__file__).parent / "data")) / "qlear_bank.db"
+
+
+def data_folder() -> Path:
+    """Beside the app, or the computer's temporary folder when that place is read-only."""
+    folder = Path(os.environ.get("QLEAR_DATA", Path(__file__).parent / "data"))
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        if os.access(folder, os.W_OK):
+            return folder
+    except OSError:
+        pass
+    return Path(tempfile.gettempdir())
+
+
+PATH = data_folder() / "qlear_bank.db"
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS cheques (

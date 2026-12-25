@@ -14,5 +14,5 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-.venv\Scripts\python.exe -m streamlit run app.py
+.venv\Scripts\python.exe -m streamlit run app.py --server.address localhost --server.maxUploadSize 10 --browser.gatherUsageStats false --client.toolbarMode viewer
 pause

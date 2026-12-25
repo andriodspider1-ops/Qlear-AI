@@ -1,14 +1,13 @@
 """Made-up cheques for showing the app. Banks, people and account numbers are invented."""
 import io
 from datetime import date, timedelta
-from pathlib import Path
 from typing import List
 
 from PIL import Image, ImageDraw, ImageFont
 
 from checks import INWARD, OUTWARD
+from pictures import HAND_FONT
 
-HAND = Path(__file__).parent / "assets" / "Caveat.ttf"
 OURS, OTHER, THIRD = "Sample Bank Limited", "Example Bank Limited", "Demo Commercial Bank"
 
 
@@ -18,7 +17,7 @@ def make(day: date, bank: str, number: str, branch: str, payee: str, account: st
     d = ImageDraw.Draw(img)
     printed = lambda size: ImageFont.load_default(size)
     ink = (24, 38, 110)
-    hand = lambda size: ImageFont.truetype(str(HAND), size)
+    hand = lambda size: ImageFont.truetype(io.BytesIO(HAND_FONT), size)
     dark, line = (40, 52, 60), (120, 135, 140)
     for y in range(0, 680, 14):
         d.line((0, y, 1500, y + 60), fill=tuple(c - 7 for c in tint))

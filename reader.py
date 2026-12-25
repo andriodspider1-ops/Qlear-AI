@@ -63,13 +63,28 @@ class NotRead(Exception):
 SETTINGS_FILE = Path(__file__).parent / "AI SETTINGS.txt"
 
 
+def online() -> bool:
+    """Running on Streamlit Community Cloud, which keeps apps in /mount/src."""
+    places = (Path(__file__).as_posix(), Path(__file__).resolve().as_posix(), Path.cwd().as_posix() + "/")
+    return any(p.startswith("/mount/src/") for p in places) or bool(os.environ.get("QLEAR_ONLINE"))
+
+
 def setting(name: str) -> str:
-    """From AI SETTINGS.txt, else Streamlit secrets, else the environment."""
+    """From AI SETTINGS.txt, else Streamlit secrets, else the environment. Online, the file is
+    not used, because it sits on GitHub where others may read it."""
+    return (file_setting(name) if not online() else "") or online_setting(name)
+
+
+def file_setting(name: str) -> str:
     if SETTINGS_FILE.exists():
         for line in SETTINGS_FILE.read_text(encoding="utf-8-sig").splitlines():
             key, found, value = line.partition("=")
             if found and key.strip() == name and value.strip():
                 return value.strip().strip("\"'")
+    return ""
+
+
+def online_setting(name: str) -> str:
     try:
         value = st.secrets.get(name, "")
     except Exception:

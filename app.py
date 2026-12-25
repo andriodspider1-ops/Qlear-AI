@@ -1,12 +1,14 @@
 """Qlear AI for banks: reads cheques, checks them, and records who decided what."""
+import hmac
 import html
 import io
+import time
 from datetime import date
-from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 from PIL import Image
+from streamlit import config as st_config
 
 import samples
 import store
@@ -14,11 +16,21 @@ import workflow
 from checks import (DECISIONS, DIRECTIONS, FIELDS, HAND_CHECKS, INWARD, ORIGINAL_REASONS, OUTWARD, RETURN_REASONS,
                     SUGGESTED, digits)
 from numbers_pk import format_amount, mask_account, parse_amount, parse_cheque_date
-from reader import NotRead, blank_body, body_from, current_reader, image_quality, open_image, read_cheque
+from pictures import LOGO_FULL, LOGO_ICON, LOGO_SHORT
+from reader import (NotRead, blank_body, body_from, current_reader, file_setting, image_quality, online, open_image,
+                    read_cheque, setting)
 
-ASSETS = Path(__file__).parent / "assets"
-st.set_page_config(page_title="Qlear AI for banks", page_icon=Image.open(ASSETS / "logo_icon.png"), layout="wide",
+# The light look, set here so the app needs no settings folder.
+LIGHT = {"base": "light", "primaryColor": "#0B63CE", "backgroundColor": "#F3F8FD",
+         "secondaryBackgroundColor": "#FFFFFF", "textColor": "#0A1E40"}
+st.set_page_config(page_title="Qlear AI for banks", page_icon=Image.open(io.BytesIO(LOGO_ICON)), layout="wide",
                    initial_sidebar_state="collapsed")
+
+if "look_set" not in st.session_state and any(st_config.get_option(f"theme.{name}") != value for name, value in LIGHT.items()):
+    st.session_state.look_set = True  # once per visitor, so this can never loop
+    for name, value in LIGHT.items():
+        st_config.set_option(f"theme.{name}", value)
+    st.rerun()  # the look is sent when a run starts, so the first visitor needs a second run
 
 st.markdown("""
 <style>
@@ -102,11 +114,27 @@ def excel(sheets: dict) -> bytes:
     return buffer.getvalue()
 
 
+# --- password ---------------------------------------------------------------
+PASSWORD = setting("APP_PASSWORD")
+if PASSWORD and not ss.get("entered"):
+    _, middle, _ = st.columns([1, 2, 1])
+    with middle:
+        st.image(LOGO_FULL, width=340)
+        with st.form("password"):
+            typed = st.text_input("Password", type="password")
+            if st.form_submit_button("Open", type="primary"):
+                if hmac.compare_digest(typed.encode(), PASSWORD.encode()):
+                    ss.entered = True
+                    st.rerun()
+                time.sleep(1)
+                st.error("That password is not right.")
+    st.stop()
+
 # --- sign in ----------------------------------------------------------------
 if ss.user is None:
     _, middle, _ = st.columns([1, 3, 1])
     with middle:
-        st.image(str(ASSETS / "logo_full.png"), width=340)
+        st.image(LOGO_FULL, width=340)
         st.title("Cheque checking for banks")
         say("Reads a cheque, runs the usual checks, and records who decided what.", "lead")
         st.subheader("Demo: choose who you are")
@@ -128,7 +156,7 @@ waiting = {"Check": sum(c["status"] == "check" for c in everything), "Approve": 
 
 with st.container(key="top"):
     logo, menu = st.columns([1, 4], vertical_alignment="center")
-    logo.image(str(ASSETS / "logo_short.png"), width=170)
+    logo.image(LOGO_SHORT, width=170)
     with menu, st.container(horizontal=True, horizontal_alignment="right", gap="small"):
         for name in PAGES[user["role"]]:
             count = f" ({waiting[name]})" if waiting.get(name) else ""
@@ -162,10 +190,22 @@ def attempt(action, *args):
 def page_add() -> None:
     st.title("Add cheques")
     reader = current_reader()
+    if online():
+        say("This app is online. Everyone who opens it sees the same cheques, and they can disappear when it restarts. "
+            "<b>Use made-up cheques only.</b>", "note warn")
+        if file_setting("GROQ_API_KEY"):
+            say("There is a key in AI SETTINGS.txt, and that file is on GitHub. Delete that key at Groq, make a new one, "
+                "and put it in the app's Secrets instead.", "note warn")
+    locked = online() and reader is not None and not PASSWORD
+    if locked:
+        reader = None  # otherwise anyone with the link could use the key and see the uploads
     direction = st.radio("Which cheques are these?", list(DIRECTIONS), format_func=DIRECTIONS.get, horizontal=True)
-    if reader is None:
-        say("AI reading is not set up on this computer, so the app shows its own sample cheques. "
-            "To read your own images, follow step 4 in <b>READ ME FIRST.txt</b>.", "note")
+    if locked:
+        say("Reading your own images is off until the app has a password. Add APP_PASSWORD in the app's Secrets. "
+            "The sample cheques work without it.", "note warn")
+    elif reader is None:
+        say("AI reading is not set up yet, so the app shows its own sample cheques. "
+            "To read your own images, see <b>READ ME FIRST.txt</b>.", "note")
     elif reader.own_server and reader.private:
         say(f"Images are read by a model on this computer or private network ({html.escape(reader.url)}). They are not sent to an outside service.", "note")
     elif reader.own_server:
@@ -309,7 +349,8 @@ def page_check() -> None:
                             key=f"d_{c['id']}_{problem}", label_visibility="collapsed")
         reasons, hand = [], False
         if decision == "accept":
-            hand = st.checkbox(HAND_CHECKS[c["direction"]], key=f"h_{c['id']}")
+            say(HAND_CHECKS[c["direction"]] + ".")
+            hand = st.checkbox("Yes, I checked this", key=f"h_{c['id']}")
         else:
             offered = RETURN_REASONS if decision == "return" else ORIGINAL_REASONS
             suggested = [SUGGESTED[ch.title] for ch in checks if SUGGESTED.get(ch.title) in offered]
