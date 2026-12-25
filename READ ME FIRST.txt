@@ -1,0 +1,27 @@
+QLEAR AI FOR BANKS: DEMO VERSION
+
+START THE APP
+1. Install Python from https://www.python.org/downloads/ if you don't have it.
+   On Windows, tick "Add python.exe to PATH" on the first screen.
+2. Unzip this folder.
+3. Windows: double-click "START on Windows.bat".
+   Mac: open Terminal, type "bash " (with a space), drag "START on Mac.sh" into the window, press Enter.
+   The first start takes a few minutes because it downloads what the app needs.
+   The app then opens in your browser. Keep the black window open while you use it.
+4. Optional, to read your own made-up cheques with AI: open "AI SETTINGS.txt",
+   paste your Groq key after GROQ_API_KEY= , save, and start the app again.
+
+A FIVE-MINUTE DEMO
+1. Choose Officer 1. Press "Load sample cheques".
+2. Cheque 1 is clean: tick the box and press Finish. No supervisor needed.
+3. Cheque 2 has different amounts in words and figures. Send it for approval as a return.
+4. Open the cheque for Fast Cash Agency. The customer told the bank a different payee and amount, and the app shows it.
+5. Sign out, choose Supervisor 1, and approve what is waiting.
+6. Open Reports, then Activity log.
+To start again: sign in as Officer 1, open Add, press "Remove sample cheques".
+
+WHAT TO SAY HONESTLY
+- It is a demonstration version. It is not connected to NIFT, the State Bank or any bank.
+- It does not clear cheques, verify signatures or detect fraud. It points out things for staff to check.
+- Its accuracy on real cheques has not been measured yet.
+- Use made-up cheques only until a bank has approved a test on its own server.

@@ -1,0 +1,11 @@
+The app works without changing this file. It then uses its sample cheques.
+
+FOR A DEMO WITH MADE-UP CHEQUES: paste your Groq key after the = sign, save, and restart the app.
+GROQ_API_KEY=
+
+FOR A BANK: its IT team fills in the address of the reading model on the bank's own server.
+When this address is filled in, images go only there, even if there is a Groq key above.
+LOCAL_AI_URL=
+LOCAL_AI_MODEL=
+
+Do not share this file once it has a key in it.
